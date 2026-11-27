@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Kuis Pendidikan Pancasila Kelas 5 SD (Bank 120 Soal Acak)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Decorative Pastel Background -->
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="sparkle sparkle-1">★</div>
+    <div class="sparkle sparkle-2">✦</div>
+    <div class="sparkle sparkle-3">★</div>
+    <div class="sparkle sparkle-4">✦</div>
+  </div>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- ==================== VIEW 1: HOME / WELCOME ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-card">
+        <div class="hero-badge-row">
+          <span class="pill-badge pill-red">🇮🇩 Kelas 5 SD</span>
+          <span class="pill-badge pill-gold">🎲 Bank 120 Soal (Acak 40/Sesi)</span>
+          <span class="pill-badge pill-blue" id="best-score-badge">🏆 Rekor Terbaik: Belum Ada</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-content">
+            <h1 class="hero-title">Petualangan Kuis Pendidikan Pancasila &amp; Norma</h1>
+            <p class="hero-desc">
+              Setiap sesi menyajikan <strong>40 soal acak</strong> dari bank <strong>120 soal bergambar</strong>
+              (anti-ulang otomatis hingga 3 kali main penuh!) mencakup <strong>Sejarah Pancasila</strong>,
+              <strong>Piagam Jakarta</strong>, <strong>Nilai Keteladanan</strong>, dan <strong>Macam-Macam Norma</strong>.
+            </p>
+
+            <div class="name-input-wrap">
+              <label for="student-name" class="name-label">Nama Lengkapmu (untuk Sertifikat Hasil):</label>
+              <input type="text" id="student-name" class="name-input" maxlength="40" placeholder="Contoh: Arka Pratama">
+            </div>
+
+            <div class="bank-progress-row">
+              <span id="bank-progress-text" class="bank-progress-pill">🧩 Soal Unik Dijelajahi: 0 / 120</span>
+              <button type="button" id="btn-reset-seen" class="btn-inline-reset" hidden>🔄 Reset Riwayat</button>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" id="btn-start-all" class="btn-3d btn-primary btn-lg">
+                🚀 Mulai Petualangan 40 Soal Acak!
+              </button>
+              <button type="button" id="btn-open-worksheet" class="btn-3d btn-secondary btn-lg">
+                🖨️ Mode Lembar Latihan &amp; Cetak
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-img-frame">
+              <img src="assets/images/hero-banner.png" alt="Ilustrasi siswa kelas 5 SD ceria belajar Pancasila" class="hero-img">
+            </div>
+            <div class="mascot-welcome-bubble">
+              <div id="home-mascot" class="mascot-mini"></div>
+              <p><strong>Bara si Garuda Cilik:</strong> "Soalnya diacak setiap kali main biar makin seru dan nggak bosan!"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="chapters-section" aria-labelledby="chapters-heading">
+        <div class="section-header">
+          <h2 id="chapters-heading">Atau Pilih Latihan Per Bab (8 Soal Acak dari 24 Soal / Bab)</h2>
+          <p>Klik salah satu kartu bab berwarna di bawah ini untuk langsung berlatih soal acak!</p>
+        </div>
+        <div id="chapter-grid" class="chapter-grid"></div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE QUIZ ==================== -->
+    <section id="screen-quiz" class="screen" hidden>
+      <header class="quiz-topbar">
+        <button type="button" id="btn-back-home" class="btn-3d btn-light btn-sm">
+          🏠 Beranda
+        </button>
+
+        <div class="quiz-progress-box">
+          <div class="quiz-progress-meta">
+            <span id="quiz-mode-label" class="mode-tag">40 Soal Acak</span>
+            <span id="quiz-counter-text" class="counter-tag">Soal 1 / 40</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="quiz-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="quiz-right-stats">
+          <div class="score-pill" title="Jumlah Jawaban Benar">
+            ⭐ <span id="live-score">0</span>
+          </div>
+          <button type="button" id="btn-toggle-sound" class="btn-3d btn-light btn-sm" aria-pressed="false" title="Nyalakan/Matikan Suara">
+            🔊 Suara
+          </button>
+        </div>
+      </header>
+
+      <!-- Question Map -->
+      <div class="question-map-wrap">
+        <div class="question-map-header">
+          <span>Peta Nomor Soal</span>
+          <span class="map-legend">
+            <i class="dot dot-current"></i> Aktif
+            <i class="dot dot-correct"></i> Benar
+            <i class="dot dot-wrong"></i> Salah
+          </span>
+        </div>
+        <div id="question-map" class="question-map" role="navigation" aria-label="Navigasi nomor soal"></div>
+      </div>
+
+      <!-- Main Question Card -->
+      <article id="quiz-card" class="quiz-card">
+        <div class="quiz-card-banner">
+          <img id="quiz-chapter-img" src="assets/images/bab1-sejarah.png" alt="Ilustrasi Bab" class="quiz-chapter-thumb">
+          <div class="quiz-chapter-info">
+            <span id="quiz-chapter-badge" class="chapter-pill">Bab 1</span>
+            <h2 id="quiz-chapter-title" class="quiz-chapter-name">Sejarah Kelahiran Pancasila</h2>
+          </div>
+        </div>
+
+        <div class="quiz-body-grid">
+          <div id="quiz-svg-box" class="quiz-svg-box" aria-hidden="true"></div>
+          <div class="quiz-question-col">
+            <div class="q-number-badge" id="q-number-badge">Pertanyaan #1</div>
+            <h3 id="quiz-question-text" class="quiz-question-text"></h3>
+          </div>
+        </div>
+
+        <div id="quiz-options" class="options-grid" role="group" aria-label="Pilihan Jawaban"></div>
+
+        <!-- Instant Mascot Feedback -->
+        <div id="feedback-box" class="feedback-box" hidden>
+          <div id="feedback-mascot" class="feedback-mascot"></div>
+          <div class="feedback-content">
+            <h4 id="feedback-title" class="feedback-title"></h4>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+          </div>
+        </div>
+
+        <div class="quiz-footer-nav">
+          <button type="button" id="btn-prev-q" class="btn-3d btn-light">
+            ⬅️ Sebelumnya
+          </button>
+          <div class="keyboard-hint">Tips: Bisa tekan tombol A, B, C, D di keyboard!</div>
+          <button type="button" id="btn-next-q" class="btn-3d btn-primary">
+            Berikutnya ➡️
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & CERTIFICATE ==================== -->
+    <section id="screen-result" class="screen" hidden>
+      <div class="result-card">
+        <div class="certificate-ribbon">🎉 SERTIFIKAT PENCAPAIAN KUIS 🎉</div>
+        <div id="result-mascot" class="result-mascot"></div>
+        <h2 id="result-rank-title" class="result-rank-title">Juara Pancasila Sejati!</h2>
+        <p class="result-student-line">Diberikan kepada: <strong id="result-student-name">Sahabat Pancasila</strong></p>
+
+        <div id="result-stars" class="result-stars" aria-label="Rating Bintang"></div>
+
+        <div class="result-stats-grid">
+          <div class="stat-box stat-score">
+            <span class="stat-label">Nilai Akhir</span>
+            <strong id="result-score-value" class="stat-num">100</strong>
+          </div>
+          <div class="stat-box stat-correct">
+            <span class="stat-label">Jawaban Benar</span>
+            <strong id="result-correct-value" class="stat-num">40</strong>
+          </div>
+          <div class="stat-box stat-wrong">
+            <span class="stat-label">Perlu Belajar Lagi</span>
+            <strong id="result-wrong-value" class="stat-num">0</strong>
+          </div>
+        </div>
+
+        <div class="mastery-section">
+          <h3>Ketuntasan Per Bab</h3>
+          <div id="result-chapter-bars" class="mastery-bars"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-retry-wrong" class="btn-3d btn-warning" hidden>
+            🔁 Ulangi Soal yang Salah
+          </button>
+          <button type="button" id="btn-play-again" class="btn-3d btn-primary">
+            🎲 Main Lagi (Soal Baru!)
+          </button>
+          <button type="button" id="btn-print-result" class="btn-3d btn-secondary">
+            🖨️ Cetak Sertifikat
+          </button>
+          <button type="button" id="btn-result-home" class="btn-3d btn-light">
+            🏠 Kembali ke Beranda
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WORKSHEET & PRINT MODE ==================== -->
+    <section id="screen-worksheet" class="screen" hidden>
+      <header class="worksheet-toolbar no-print">
+        <button type="button" id="btn-ws-back" class="btn-3d btn-light">
+          ⬅️ Kembali ke Beranda
+        </button>
+        <div class="ws-toolbar-right">
+          <button type="button" id="btn-shuffle-ws" class="btn-3d btn-warning">
+            🎲 Acak 40 Soal Baru
+          </button>
+          <button type="button" id="btn-toggle-ws-scope" class="btn-3d btn-light">
+            📚 Semua 120 Soal
+          </button>
+          <button type="button" id="btn-toggle-key" class="btn-3d btn-secondary">
+            🔑 Tampilkan Kunci Jawaban
+          </button>
+          <button type="button" id="btn-print-ws" class="btn-3d btn-primary">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+      </header>
+
+      <div class="worksheet-sheet">
+        <div class="ws-header">
+          <img src="assets/images/hero-banner.png" alt="Banner Lembar Latihan Pancasila" class="ws-banner-img">
+          <div class="ws-header-text">
+            <h1>Lembar Latihan Soal Pendidikan Pancasila &amp; Norma</h1>
+            <p id="ws-subtitle">Kelas 5 SD • 40 Soal Acak Pilihan Ganda Bergambar (Unit 1 Pancasila &amp; Materi Norma)</p>
+            <div class="ws-student-fields">
+              <span>Nama: ....................................................</span>
+              <span>Kelas: 5 (Lima)</span>
+              <span>Tanggal: ..............................</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="worksheet-content" class="worksheet-content"></div>
+
+        <div id="worksheet-answer-key" class="worksheet-answer-key" hidden>
+          <h2 id="ws-key-heading">🔑 Kunci Jawaban &amp; Pembahasan Singkat (40 Soal)</h2>
+          <div id="worksheet-key-grid" class="ws-key-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/core/Namespace.js"></script>
+  <script src="js/models/Chapter.js"></script>
+  <script src="js/models/Question.js"></script>
+  <script src="js/models/QuizSession.js"></script>
+  <script src="js/data/QuestionBankData.js"></script>
+  <script src="js/repositories/StorageAdapter.js"></script>
+  <script src="js/repositories/QuestionRepository.js"></script>
+  <script src="js/repositories/ProgressRepository.js"></script>
+  <script src="js/services/Shuffler.js"></script>
+  <script src="js/services/IllustrationService.js"></script>
+  <script src="js/services/SoundService.js"></script>
+  <script src="js/services/ConfettiService.js"></script>
+  <script src="js/services/RankEvaluator.js"></script>
+  <script src="js/strategies/SelectionStrategies.js"></script>
+  <script src="js/ui/ViewManager.js"></script>
+  <script src="js/ui/HomeView.js"></script>
+  <script src="js/ui/QuizView.js"></script>
+  <script src="js/ui/ResultView.js"></script>
+  <script src="js/ui/WorksheetView.js"></script>
+  <script src="js/controllers/QuizController.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
