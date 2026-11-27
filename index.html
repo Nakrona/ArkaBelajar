@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Petualangan Kuis Pendidikan Pancasila Kelas 5 SD (Bank 120 Soal Acak)</title>
+  <title>Portal Kuis Belajar Kelas 5 SD — PKN &amp; PAI</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF5E62'/%3E%3Cpolygon points='32,10 38,24 54,26 42,36 45,52 32,44 19,52 22,36 10,26 26,24' fill='%23FFD166' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,23 +26,22 @@
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <main class="app-shell">
+    <!-- ==================== SUBJECT TABS BAR ==================== -->
+    <nav id="subject-tab-bar" class="subject-tab-bar no-print" role="tablist" aria-label="Pilih Mata Pelajaran Kelas 5 SD"></nav>
+
     <!-- ==================== VIEW 1: HOME / WELCOME ==================== -->
     <section id="screen-home" class="screen active">
       <div class="hero-card">
         <div class="hero-badge-row">
-          <span class="pill-badge pill-red">🇮🇩 Kelas 5 SD</span>
+          <span class="pill-badge pill-red" id="subject-badge">🇮🇩 PKN Kelas 5 SD</span>
           <span class="pill-badge pill-gold">🎲 Bank 120 Soal (Acak 40/Sesi)</span>
           <span class="pill-badge pill-blue" id="best-score-badge">🏆 Rekor Terbaik: Belum Ada</span>
         </div>
 
         <div class="hero-grid">
           <div class="hero-content">
-            <h1 class="hero-title">Petualangan Kuis Pendidikan Pancasila &amp; Norma</h1>
-            <p class="hero-desc">
-              Setiap sesi menyajikan <strong>40 soal acak</strong> dari bank <strong>120 soal bergambar</strong>
-              (anti-ulang otomatis hingga 3 kali main penuh!) mencakup <strong>Sejarah Pancasila</strong>,
-              <strong>Piagam Jakarta</strong>, <strong>Nilai Keteladanan</strong>, dan <strong>Macam-Macam Norma</strong>.
-            </p>
+            <h1 id="hero-title" class="hero-title">Petualangan Kuis Pendidikan Pancasila &amp; Norma</h1>
+            <p id="hero-desc" class="hero-desc"></p>
 
             <div class="name-input-wrap">
               <label for="student-name" class="name-label">Nama Lengkapmu (untuk Sertifikat Hasil):</label>
@@ -58,6 +57,9 @@
               <button type="button" id="btn-start-all" class="btn-3d btn-primary btn-lg">
                 🚀 Mulai Petualangan 40 Soal Acak!
               </button>
+              <button type="button" id="btn-open-kisikisi" class="btn-3d btn-warning btn-lg" hidden>
+                📋 Latihan Kisi-Kisi 50 Soal (PG + Isian + Uraian)
+              </button>
               <button type="button" id="btn-open-worksheet" class="btn-3d btn-secondary btn-lg">
                 🖨️ Mode Lembar Latihan &amp; Cetak
               </button>
@@ -66,11 +68,11 @@
 
           <div class="hero-visual">
             <div class="hero-img-frame">
-              <img src="assets/images/hero-banner.png" alt="Ilustrasi siswa kelas 5 SD ceria belajar Pancasila" class="hero-img">
+              <img id="hero-banner-img" src="assets/pkn/images/hero-banner.png" alt="Ilustrasi Belajar Kelas 5 SD" class="hero-img">
             </div>
             <div class="mascot-welcome-bubble">
               <div id="home-mascot" class="mascot-mini"></div>
-              <p><strong>Bara si Garuda Cilik:</strong> "Soalnya diacak setiap kali main biar makin seru dan nggak bosan!"</p>
+              <p><strong>Bara si Garuda Cilik:</strong> <span id="mascot-tip-text">"Soalnya diacak setiap kali main biar makin seru dan nggak bosan!"</span></p>
             </div>
           </div>
         </div>
@@ -128,15 +130,15 @@
       <!-- Main Question Card -->
       <article id="quiz-card" class="quiz-card">
         <div class="quiz-card-banner">
-          <img id="quiz-chapter-img" src="assets/images/bab1-sejarah.png" alt="Ilustrasi Bab" class="quiz-chapter-thumb">
+          <img id="quiz-chapter-img" src="assets/pkn/images/bab1-sejarah.png" alt="Ilustrasi Bab" class="quiz-chapter-thumb">
           <div class="quiz-chapter-info">
             <span id="quiz-chapter-badge" class="chapter-pill">Bab 1</span>
-            <h2 id="quiz-chapter-title" class="quiz-chapter-name">Sejarah Kelahiran Pancasila</h2>
+            <h2 id="quiz-chapter-title" class="quiz-chapter-name">Materi Bab</h2>
           </div>
         </div>
 
         <div class="quiz-body-grid">
-          <div id="quiz-svg-box" class="quiz-svg-box" aria-hidden="true"></div>
+          <div id="quiz-svg-box" class="quiz-svg-box"></div>
           <div class="quiz-question-col">
             <div class="q-number-badge" id="q-number-badge">Pertanyaan #1</div>
             <h3 id="quiz-question-text" class="quiz-question-text"></h3>
@@ -171,8 +173,8 @@
       <div class="result-card">
         <div class="certificate-ribbon">🎉 SERTIFIKAT PENCAPAIAN KUIS 🎉</div>
         <div id="result-mascot" class="result-mascot"></div>
-        <h2 id="result-rank-title" class="result-rank-title">Juara Pancasila Sejati!</h2>
-        <p class="result-student-line">Diberikan kepada: <strong id="result-student-name">Sahabat Pancasila</strong></p>
+        <h2 id="result-rank-title" class="result-rank-title">Juara Kelas 5 Sejati!</h2>
+        <p class="result-student-line">Diberikan kepada: <strong id="result-student-name">Sahabat Belajar</strong></p>
 
         <div id="result-stars" class="result-stars" aria-label="Rating Bintang"></div>
 
@@ -223,6 +225,9 @@
           <button type="button" id="btn-shuffle-ws" class="btn-3d btn-warning">
             🎲 Acak 40 Soal Baru
           </button>
+          <button type="button" id="btn-ws-kisi" class="btn-3d btn-light" hidden>
+            📋 Mode Kisi-Kisi 50 Soal
+          </button>
           <button type="button" id="btn-toggle-ws-scope" class="btn-3d btn-light">
             📚 Semua 120 Soal
           </button>
@@ -237,10 +242,10 @@
 
       <div class="worksheet-sheet">
         <div class="ws-header">
-          <img src="assets/images/hero-banner.png" alt="Banner Lembar Latihan Pancasila" class="ws-banner-img">
+          <img id="ws-banner-img" src="assets/pkn/images/hero-banner.png" alt="Banner Lembar Latihan" class="ws-banner-img">
           <div class="ws-header-text">
-            <h1>Lembar Latihan Soal Pendidikan Pancasila &amp; Norma</h1>
-            <p id="ws-subtitle">Kelas 5 SD • 40 Soal Acak Pilihan Ganda Bergambar (Unit 1 Pancasila &amp; Materi Norma)</p>
+            <h1 id="ws-header-title">Lembar Latihan Soal Kelas 5 SD</h1>
+            <p id="ws-subtitle">40 Soal Acak Pilihan Ganda Bergambar</p>
             <div class="ws-student-fields">
               <span>Nama: ....................................................</span>
               <span>Kelas: 5 (Lima)</span>
@@ -252,7 +257,7 @@
         <div id="worksheet-content" class="worksheet-content"></div>
 
         <div id="worksheet-answer-key" class="worksheet-answer-key" hidden>
-          <h2 id="ws-key-heading">🔑 Kunci Jawaban &amp; Pembahasan Singkat (40 Soal)</h2>
+          <h2 id="ws-key-heading">🔑 Kunci Jawaban &amp; Pembahasan Singkat</h2>
           <div id="worksheet-key-grid" class="ws-key-grid"></div>
         </div>
       </div>
@@ -263,8 +268,9 @@
   <script src="js/models/Chapter.js"></script>
   <script src="js/models/Question.js"></script>
   <script src="js/models/QuizSession.js"></script>
-  <script src="js/data/QuestionBankData.js"></script>
+  <script src="js/models/SubjectConfig.js"></script>
   <script src="js/repositories/StorageAdapter.js"></script>
+  <script src="js/repositories/SubjectRegistry.js"></script>
   <script src="js/repositories/QuestionRepository.js"></script>
   <script src="js/repositories/ProgressRepository.js"></script>
   <script src="js/services/Shuffler.js"></script>
@@ -272,8 +278,13 @@
   <script src="js/services/SoundService.js"></script>
   <script src="js/services/ConfettiService.js"></script>
   <script src="js/services/RankEvaluator.js"></script>
+  <script src="js/subjects/pkn/PknIllustrations.js"></script>
+  <script src="js/subjects/pkn/PknQuestionBank.js"></script>
+  <script src="js/subjects/pai/PaiIllustrations.js"></script>
+  <script src="js/subjects/pai/PaiQuestionBank.js"></script>
   <script src="js/strategies/SelectionStrategies.js"></script>
   <script src="js/ui/ViewManager.js"></script>
+  <script src="js/ui/SubjectTabBar.js"></script>
   <script src="js/ui/HomeView.js"></script>
   <script src="js/ui/QuizView.js"></script>
   <script src="js/ui/ResultView.js"></script>

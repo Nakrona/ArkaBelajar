@@ -9,7 +9,7 @@
       color: '#FF5E62',
       accent: '#FFB347',
       bgSoft: '#FFF0F0',
-      image: 'assets/images/bab1-sejarah.png',
+      image: 'assets/pkn/images/bab1-sejarah.png',
       summary: 'Membahas sidang BPUPKI 29 Mei – 1 Juni 1945, Panitia Sembilan, serta usulan M. Yamin, Soepomo, dan Ir. Soekarno.'
     },
     {
@@ -19,7 +19,7 @@
       color: '#F77F00',
       accent: '#FCBF49',
       bgSoft: '#FFF6E5',
-      image: 'assets/images/bab2-piagam.png',
+      image: 'assets/pkn/images/bab2-piagam.png',
       summary: 'Membahas Naskah Piagam Jakarta, sikap persatuan mengubah sila pertama, pengesahan oleh PPKI, dan UUD 1945.'
     },
     {
@@ -29,7 +29,7 @@
       color: '#0096C7',
       accent: '#48CAE4',
       bgSoft: '#EBF9FF',
-      image: 'assets/images/bab3-keteladanan.png',
+      image: 'assets/pkn/images/bab3-keteladanan.png',
       summary: 'Membahas 6 nilai keteladanan para tokoh perumus Pancasila beserta contoh penerapannya di rumah dan sekolah.'
     },
     {
@@ -39,7 +39,7 @@
       color: '#10B981',
       accent: '#6EE7B7',
       bgSoft: '#ECFDF5',
-      image: 'assets/images/bab4-norma.png',
+      image: 'assets/pkn/images/bab4-norma.png',
       summary: 'Membahas arti norma menurut KBBI, fungsi norma menciptakan ketertiban, serta ciri-ciri norma di masyarakat.'
     },
     {
@@ -49,7 +49,7 @@
       color: '#9B5DE5',
       accent: '#F15BB5',
       bgSoft: '#F7EEFF',
-      image: 'assets/images/bab5-macam-norma.png',
+      image: 'assets/pkn/images/bab5-macam-norma.png',
       summary: 'Membahas empat macam norma beserta sumber, sanksi, dan contoh perilaku nyata dalam kehidupan sehari-hari.'
     }
   ];
@@ -1746,6 +1746,21 @@
     }
   ];
 
-  global.PancasilaQuiz.data.CHAPTERS_DATA = chapters;
-  global.PancasilaQuiz.data.QUESTIONS_DATA = questions;
+  global.PancasilaQuiz.subjects.pkn = {
+    id: 'pkn',
+    tabLabel: '🇮🇩 Pendidikan Pancasila (PKN)',
+    shortLabel: 'PKN Kelas 5',
+    badgeText: '🇮🇩 PKN Kelas 5 SD',
+    heroTitle: 'Petualangan Kuis Pendidikan Pancasila & Norma',
+    heroDescription: 'Setiap sesi menyajikan <strong>40 soal acak</strong> dari bank <strong>120 soal bergambar</strong> (anti-ulang otomatis hingga 3 kali main penuh!) mencakup <strong>Sejarah Pancasila</strong>, <strong>Piagam Jakarta</strong>, <strong>Nilai Keteladanan</strong>, dan <strong>Macam-Macam Norma</strong>.',
+    heroImage: 'assets/pkn/images/hero-banner.png',
+    heroAlt: 'Ilustrasi siswa kelas 5 SD ceria belajar Pancasila',
+    mascotTip: 'Soalnya diacak setiap kali main biar makin seru dan nggak bosan!',
+    themeColor: '#FF5E62',
+    accentColor: '#FFB347',
+    softBg: '#FFF0F0',
+    rankPrefix: 'Pancasila',
+    chaptersData: chapters,
+    questionsData: questions
+  };
 })(window);

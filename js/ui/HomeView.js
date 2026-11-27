@@ -2,10 +2,16 @@
   'use strict';
 
   class HomeView {
-    constructor(rootEl, mascotRenderer) {
+    constructor(rootEl, mascotRenderer, doc = document) {
       this.root = rootEl;
+      this.doc = doc;
       this.mascotRenderer = mascotRenderer;
       this.els = {
+        subjectBadge: rootEl.querySelector('#subject-badge'),
+        heroTitle: rootEl.querySelector('#hero-title'),
+        heroDesc: rootEl.querySelector('#hero-desc'),
+        heroImg: rootEl.querySelector('#hero-banner-img'),
+        mascotTipText: rootEl.querySelector('#mascot-tip-text'),
         studentNameInput: rootEl.querySelector('#student-name'),
         bestScoreBadge: rootEl.querySelector('#best-score-badge'),
         bankProgressText: rootEl.querySelector('#bank-progress-text'),
@@ -13,16 +19,30 @@
         homeMascot: rootEl.querySelector('#home-mascot'),
         chapterGrid: rootEl.querySelector('#chapter-grid'),
         btnStartAll: rootEl.querySelector('#btn-start-all'),
-        btnOpenWorksheet: rootEl.querySelector('#btn-open-worksheet')
+        btnOpenWorksheet: rootEl.querySelector('#btn-open-worksheet'),
+        btnOpenKisiKisi: rootEl.querySelector('#btn-open-kisikisi')
       };
       this.onStartChapter = null;
     }
 
-    render({ chapters, questionCounts, studentName, bestScore, seenCount, totalBank }) {
+    render({ subject, chapters, questionCounts, studentName, bestScore, seenCount, totalBank }) {
+      this.doc.documentElement.style.setProperty('--subject-color', subject.themeColor);
+      this.doc.documentElement.style.setProperty('--subject-accent', subject.accentColor);
+      this.doc.documentElement.style.setProperty('--subject-soft', subject.softBg);
+
+      this.els.subjectBadge.textContent = subject.badgeText;
+      this.els.heroTitle.textContent = subject.heroTitle;
+      this.els.heroDesc.innerHTML = subject.heroDescription;
+      this.els.heroImg.src = subject.heroImage;
+      this.els.heroImg.alt = subject.heroAlt;
+      this.els.mascotTipText.textContent = '"' + subject.mascotTip + '"';
+
       this.els.homeMascot.innerHTML = this.mascotRenderer.render('happy');
       this.els.studentNameInput.value = studentName || '';
       this.updateBestScore(bestScore);
       this.updateProgress(seenCount, totalBank);
+
+      this.els.btnOpenKisiKisi.hidden = !subject.hasKisiKisiBlueprint();
 
       this.els.chapterGrid.innerHTML = chapters
         .map((ch) => {
@@ -74,10 +94,11 @@
       }
     }
 
-    bindHandlers({ onStartAll, onStartChapter, onOpenWorksheet, onResetSeen }) {
+    bindHandlers({ onStartAll, onStartChapter, onOpenWorksheet, onOpenKisiKisi, onResetSeen }) {
       this.onStartChapter = onStartChapter;
       this.els.btnStartAll.addEventListener('click', () => onStartAll());
       this.els.btnOpenWorksheet.addEventListener('click', () => onOpenWorksheet());
+      this.els.btnOpenKisiKisi.addEventListener('click', () => onOpenKisiKisi());
       this.els.btnResetSeen.addEventListener('click', () => onResetSeen());
     }
   }

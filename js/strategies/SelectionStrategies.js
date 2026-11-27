@@ -137,10 +137,30 @@
     }
   }
 
+  class KisiKisiBlueprintWorksheetStrategy extends QuestionSelectionStrategy {
+    constructor(shuffler, blueprint) {
+      super(shuffler);
+      this.blueprint = blueprint;
+    }
+
+    select(questionRepo, seenIds = []) {
+      const perChapter = (this.blueprint && this.blueprint.pgPerChapter) || 7;
+      const randomWs = new RandomWorksheetStrategy(this.shuffler, perChapter);
+      const result = randomWs.select(questionRepo, seenIds);
+      return {
+        questions: result.questions,
+        isianQuestions: this.blueprint ? this.blueprint.isianQuestions : [],
+        uraianQuestions: this.blueprint ? this.blueprint.uraianQuestions : [],
+        nextSeenIds: seenIds.slice()
+      };
+    }
+  }
+
   ns.strategies.QuestionSelectionStrategy = QuestionSelectionStrategy;
   ns.strategies.BalancedRandomStrategy = BalancedRandomStrategy;
   ns.strategies.ChapterRandomStrategy = ChapterRandomStrategy;
   ns.strategies.RetryWrongStrategy = RetryWrongStrategy;
   ns.strategies.RandomWorksheetStrategy = RandomWorksheetStrategy;
   ns.strategies.FullBankWorksheetStrategy = FullBankWorksheetStrategy;
+  ns.strategies.KisiKisiBlueprintWorksheetStrategy = KisiKisiBlueprintWorksheetStrategy;
 })(window.PancasilaQuiz);

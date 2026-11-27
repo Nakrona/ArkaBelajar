@@ -3,7 +3,7 @@
 
   global.PancasilaQuiz = {
     models: {},
-    data: {},
+    subjects: {},
     repositories: {},
     services: {},
     strategies: {},

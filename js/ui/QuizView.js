@@ -55,7 +55,11 @@
       this.els.quizChapterImg.alt = chapter.title;
       this.els.quizChapterBadge.textContent = 'Bab ' + chapter.id;
       this.els.quizChapterTitle.textContent = chapter.title;
-      this.els.quizSvgBox.innerHTML = this.illustrationRegistry.render(q.illustrationType);
+
+      const hasRealPhoto = q.hasPhoto();
+      this.els.quizSvgBox.classList.toggle('has-photo', hasRealPhoto);
+      this.els.quizSvgBox.innerHTML = this.illustrationRegistry.renderQuestionVisual(q, false);
+
       this.els.qNumberBadge.textContent = 'Pertanyaan #' + (idx + 1);
       this.els.quizQuestionText.textContent = q.question;
 

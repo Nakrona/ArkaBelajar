@@ -2,7 +2,7 @@
   'use strict';
 
   class Question {
-    constructor({ id, chapterId, question, options, correctIndex, explanation, illustrationType }) {
+    constructor({ id, chapterId, question, options, correctIndex, explanation, illustrationType, photo = null }) {
       if (typeof id !== 'number' || typeof chapterId !== 'number' || !question) {
         throw new Error('Invalid Question payload');
       }
@@ -20,6 +20,7 @@
       this.correctIndex = correctIndex;
       this.explanation = explanation || '';
       this.illustrationType = illustrationType || 'garuda-shield';
+      this.photo = photo ? Object.freeze({ ...photo }) : null;
       Object.freeze(this);
     }
 
@@ -29,6 +30,10 @@
 
     getCorrectOptionText() {
       return this.options[this.correctIndex];
+    }
+
+    hasPhoto() {
+      return Boolean(this.photo && this.photo.src);
     }
 
     withShuffledOptions(shuffler) {
@@ -50,7 +55,8 @@
         options: newOptions,
         correctIndex: newCorrectIndex,
         explanation: this.explanation,
-        illustrationType: this.illustrationType
+        illustrationType: this.illustrationType,
+        photo: this.photo
       });
     }
   }

@@ -3,66 +3,110 @@
 
   class QuizController {
     constructor({
-      questionRepo,
-      progressRepo,
+      subjectRegistry,
+      storageAdapter,
       shuffler,
       soundPlayer,
       confettiService,
       rankEvaluator,
       viewManager,
+      subjectTabBar,
       homeView,
       quizView,
       resultView,
       worksheetView,
+      defaultSubjectId = 'pkn',
       win = window
     }) {
-      this.questionRepo = questionRepo;
-      this.progressRepo = progressRepo;
+      this.subjectRegistry = subjectRegistry;
+      this.storageAdapter = storageAdapter;
       this.shuffler = shuffler;
       this.soundPlayer = soundPlayer;
       this.confettiService = confettiService;
       this.rankEvaluator = rankEvaluator;
       this.viewManager = viewManager;
+      this.subjectTabBar = subjectTabBar;
       this.homeView = homeView;
       this.quizView = quizView;
       this.resultView = resultView;
       this.worksheetView = worksheetView;
       this.win = win;
 
+      this.activeSubjectId = defaultSubjectId;
+      this.questionRepos = new Map();
+      this.progressRepos = new Map();
+
       this.session = null;
       this.lastChapterId = null;
-      this.studentName = 'Sahabat Pancasila';
-      this.worksheetIsAllBank = false;
+      this.studentName = 'Sahabat Belajar';
+      this.worksheetScopeMode = 'random40'; // 'random40' | 'all120' | 'kisikisi'
       this.worksheetShowKey = false;
-      this.worksheetQuestions = [];
+      this.worksheetBundle = { questions: [], isianQuestions: [], uraianQuestions: [] };
     }
 
     init() {
+      this._renderTabs();
       this._renderHome();
       this._bindEvents();
       this.viewManager.show('home');
     }
 
+    _getActiveSubject() {
+      return this.subjectRegistry.get(this.activeSubjectId);
+    }
+
+    _getQuestionRepo(subjectId = this.activeSubjectId) {
+      if (!this.questionRepos.has(subjectId)) {
+        const subject = this.subjectRegistry.get(subjectId);
+        const { QuestionRepository } = ns.repositories;
+        this.questionRepos.set(
+          subjectId,
+          new QuestionRepository(subject.chaptersData, subject.questionsData)
+        );
+      }
+      return this.questionRepos.get(subjectId);
+    }
+
+    _getProgressRepo(subjectId = this.activeSubjectId) {
+      if (!this.progressRepos.has(subjectId)) {
+        const { ProgressRepository } = ns.repositories;
+        this.progressRepos.set(subjectId, new ProgressRepository(this.storageAdapter, subjectId));
+      }
+      return this.progressRepos.get(subjectId);
+    }
+
+    _renderTabs() {
+      this.subjectTabBar.render(this.subjectRegistry.getAll(), this.activeSubjectId);
+    }
+
     _renderHome() {
-      const chapters = this.questionRepo.getChapters();
+      const subject = this._getActiveSubject();
+      const qRepo = this._getQuestionRepo();
+      const pRepo = this._getProgressRepo();
+      const chapters = qRepo.getChapters();
       const questionCounts = new Map(
-        chapters.map((ch) => [ch.id, this.questionRepo.getQuestionsByChapter(ch.id).length])
+        chapters.map((ch) => [ch.id, qRepo.getQuestionsByChapter(ch.id).length])
       );
+
       this.homeView.render({
+        subject,
         chapters,
         questionCounts,
-        studentName: this.progressRepo.getStudentName(),
-        bestScore: this.progressRepo.getBestScore(),
-        seenCount: this.progressRepo.getSeenQuestionIds().length,
-        totalBank: this.questionRepo.getTotalCount()
+        studentName: pRepo.getStudentName(),
+        bestScore: pRepo.getBestScore(),
+        seenCount: pRepo.getSeenQuestionIds().length,
+        totalBank: qRepo.getTotalCount()
       });
     }
 
     _bindEvents() {
+      this.subjectTabBar.bindOnSelect((subjectId) => this.switchSubject(subjectId));
+
       this.homeView.bindHandlers({
         onStartAll: () => this.startAllRandom(),
         onStartChapter: (chapterId) => this.startChapterRandom(chapterId),
-        onOpenWorksheet: () => this.openWorksheet(),
+        onOpenWorksheet: () => this.openWorksheet('random40'),
+        onOpenKisiKisi: () => this.openWorksheet('kisikisi'),
         onResetSeen: () => this.resetSeenHistory()
       });
 
@@ -88,12 +132,19 @@
       this.worksheetView.bindHandlers({
         onBackHome: () => this.viewManager.show('home'),
         onReshuffle: () => {
-          this.worksheetIsAllBank = false;
+          if (this.worksheetScopeMode === 'all120') {
+            this.worksheetScopeMode = 'random40';
+          }
+          this._generateWorksheetQuestions();
+          this._renderWorksheet();
+        },
+        onKisiKisi: () => {
+          this.worksheetScopeMode = 'kisikisi';
           this._generateWorksheetQuestions();
           this._renderWorksheet();
         },
         onToggleScope: () => {
-          this.worksheetIsAllBank = !this.worksheetIsAllBank;
+          this.worksheetScopeMode = this.worksheetScopeMode === 'all120' ? 'random40' : 'all120';
           this._generateWorksheetQuestions();
           this._renderWorksheet();
         },
@@ -105,19 +156,32 @@
       });
     }
 
+    switchSubject(subjectId) {
+      if (!this.subjectRegistry.has(subjectId)) return;
+      this._captureStudentName();
+      this.activeSubjectId = subjectId;
+      this.session = null;
+      this.lastChapterId = null;
+      this._renderTabs();
+      this._renderHome();
+      this.viewManager.show('home');
+    }
+
     _captureStudentName() {
       const rawName = this.homeView.getStudentNameInput();
-      this.progressRepo.saveStudentName(rawName);
-      this.studentName = rawName || 'Sahabat Pancasila';
+      this._getProgressRepo().saveStudentName(rawName);
+      this.studentName = rawName || 'Sahabat ' + this._getActiveSubject().rankPrefix;
     }
 
     _startWithStrategy(mode, modeLabel, chapterId, strategy) {
       this._captureStudentName();
-      const seenIds = this.progressRepo.getSeenQuestionIds();
-      const { questions, nextSeenIds } = strategy.select(this.questionRepo, seenIds);
+      const qRepo = this._getQuestionRepo();
+      const pRepo = this._getProgressRepo();
+      const seenIds = pRepo.getSeenQuestionIds();
+      const { questions, nextSeenIds } = strategy.select(qRepo, seenIds);
 
-      this.progressRepo.saveSeenQuestionIds(nextSeenIds);
-      this.homeView.updateProgress(nextSeenIds.length, this.questionRepo.getTotalCount());
+      pRepo.saveSeenQuestionIds(nextSeenIds);
+      this.homeView.updateProgress(nextSeenIds.length, qRepo.getTotalCount());
 
       const { QuizSession } = ns.models;
       this.session = new QuizSession({
@@ -133,14 +197,20 @@
 
     startAllRandom() {
       this.lastChapterId = null;
+      const subject = this._getActiveSubject();
       const { BalancedRandomStrategy } = ns.strategies;
       const strategy = new BalancedRandomStrategy(this.shuffler, 8);
-      this._startWithStrategy('all', '🎲 Petualangan 40 Soal Acak (Bank 120)', null, strategy);
+      this._startWithStrategy(
+        'all',
+        '🎲 ' + subject.shortLabel + ' • 40 Soal Acak (Bank 120)',
+        null,
+        strategy
+      );
     }
 
     startChapterRandom(chapterId) {
       this.lastChapterId = chapterId;
-      const ch = this.questionRepo.getChapterById(chapterId);
+      const ch = this._getQuestionRepo().getChapterById(chapterId);
       const { ChapterRandomStrategy } = ns.strategies;
       const strategy = new ChapterRandomStrategy(this.shuffler, chapterId, 8);
       this._startWithStrategy(
@@ -169,14 +239,15 @@
     }
 
     resetSeenHistory() {
-      this.progressRepo.resetSeenQuestionIds();
-      this.homeView.updateProgress(0, this.questionRepo.getTotalCount());
+      const pRepo = this._getProgressRepo();
+      pRepo.resetSeenQuestionIds();
+      this.homeView.updateProgress(0, this._getQuestionRepo().getTotalCount());
     }
 
     _renderActiveQuestion() {
       if (!this.session) return;
       const q = this.session.getCurrentQuestion();
-      const chapter = this.questionRepo.getChapterById(q.chapterId);
+      const chapter = this._getQuestionRepo().getChapterById(q.chapterId);
       this.quizView.render(this.session, chapter, this.soundPlayer.isEnabled());
     }
 
@@ -216,18 +287,22 @@
 
     finishQuiz() {
       if (!this.session) return;
+      const subject = this._getActiveSubject();
+      const qRepo = this._getQuestionRepo();
+      const pRepo = this._getProgressRepo();
+
       const total = this.session.getTotal();
       const correct = this.session.getCorrectCount();
       const wrong = total - correct;
       const score = this.session.getScorePercentage();
 
       if (this.session.mode === 'all') {
-        const bestScore = this.progressRepo.updateBestScore(score);
+        const bestScore = pRepo.updateBestScore(score);
         this.homeView.updateBestScore(bestScore);
       }
 
-      const rank = this.rankEvaluator.evaluate(score);
-      const mastery = this.session.getChapterMastery(this.questionRepo.getChapters());
+      const rank = this.rankEvaluator.evaluate(score, subject.rankPrefix);
+      const mastery = this.session.getChapterMastery(qRepo.getChapters());
       const wrongCount = this.session.getWrongQuestions().length;
 
       this.resultView.render({
@@ -247,26 +322,50 @@
       }
     }
 
-    openWorksheet() {
-      this.worksheetIsAllBank = false;
+    openWorksheet(mode = 'random40') {
+      const subject = this._getActiveSubject();
+      this.worksheetScopeMode = mode === 'kisikisi' && subject.hasKisiKisiBlueprint()
+        ? 'kisikisi'
+        : 'random40';
       this._generateWorksheetQuestions();
       this._renderWorksheet();
       this.viewManager.show('worksheet');
     }
 
     _generateWorksheetQuestions() {
-      const { FullBankWorksheetStrategy, RandomWorksheetStrategy } = ns.strategies;
-      const strategy = this.worksheetIsAllBank
+      const subject = this._getActiveSubject();
+      const qRepo = this._getQuestionRepo();
+      const {
+        FullBankWorksheetStrategy,
+        RandomWorksheetStrategy,
+        KisiKisiBlueprintWorksheetStrategy
+      } = ns.strategies;
+
+      if (this.worksheetScopeMode === 'kisikisi' && subject.hasKisiKisiBlueprint()) {
+        const strategy = new KisiKisiBlueprintWorksheetStrategy(this.shuffler, subject.kisiKisiBlueprint);
+        this.worksheetBundle = strategy.select(qRepo, []);
+        return;
+      }
+
+      const strategy = this.worksheetScopeMode === 'all120'
         ? new FullBankWorksheetStrategy(this.shuffler)
         : new RandomWorksheetStrategy(this.shuffler, 8);
-      this.worksheetQuestions = strategy.select(this.questionRepo, []).questions;
+      const result = strategy.select(qRepo, []);
+      this.worksheetBundle = {
+        questions: result.questions,
+        isianQuestions: [],
+        uraianQuestions: []
+      };
     }
 
     _renderWorksheet() {
       this.worksheetView.render({
-        chapters: this.questionRepo.getChapters(),
-        questions: this.worksheetQuestions,
-        isAllBank: this.worksheetIsAllBank,
+        subject: this._getActiveSubject(),
+        chapters: this._getQuestionRepo().getChapters(),
+        questions: this.worksheetBundle.questions,
+        isianQuestions: this.worksheetBundle.isianQuestions,
+        uraianQuestions: this.worksheetBundle.uraianQuestions,
+        scopeMode: this.worksheetScopeMode,
         showAnswerKey: this.worksheetShowKey
       });
     }

@@ -3,8 +3,8 @@
 
   function bootstrap() {
     const {
-      data: { CHAPTERS_DATA, QUESTIONS_DATA },
-      repositories: { LocalStorageAdapter, QuestionRepository, ProgressRepository },
+      subjects: { pkn, pai, registerPknIllustrations, registerPaiIllustrations },
+      repositories: { LocalStorageAdapter, SubjectRegistry },
       services: {
         FisherYatesShuffler,
         MascotRenderer,
@@ -13,17 +13,21 @@
         ConfettiService,
         RankEvaluator
       },
-      ui: { ViewManager, HomeView, QuizView, ResultView, WorksheetView },
+      ui: { ViewManager, SubjectTabBar, HomeView, QuizView, ResultView, WorksheetView },
       controllers: { QuizController }
     } = ns;
 
-    const storageAdapter = new LocalStorageAdapter(window.localStorage);
-    const questionRepo = new QuestionRepository(CHAPTERS_DATA, QUESTIONS_DATA);
-    const progressRepo = new ProgressRepository(storageAdapter);
+    const subjectRegistry = new SubjectRegistry()
+      .register(pkn)
+      .register(pai);
 
+    const illustrationRegistry = new IllustrationRegistry();
+    registerPknIllustrations(illustrationRegistry);
+    registerPaiIllustrations(illustrationRegistry);
+
+    const storageAdapter = new LocalStorageAdapter(window.localStorage);
     const shuffler = new FisherYatesShuffler();
     const mascotRenderer = new MascotRenderer();
-    const illustrationRegistry = IllustrationRegistry.createDefault();
     const soundPlayer = new WebAudioSoundService(window);
     const confettiService = new ConfettiService(document.getElementById('confetti-canvas'), window);
     const rankEvaluator = new RankEvaluator();
@@ -39,23 +43,26 @@
       .register('result', resultEl)
       .register('worksheet', worksheetEl);
 
-    const homeView = new HomeView(homeEl, mascotRenderer);
+    const subjectTabBar = new SubjectTabBar(document.getElementById('subject-tab-bar'));
+    const homeView = new HomeView(homeEl, mascotRenderer, document);
     const quizView = new QuizView(quizEl, mascotRenderer, illustrationRegistry, document);
     const resultView = new ResultView(resultEl, mascotRenderer);
     const worksheetView = new WorksheetView(worksheetEl, illustrationRegistry);
 
     const controller = new QuizController({
-      questionRepo,
-      progressRepo,
+      subjectRegistry,
+      storageAdapter,
       shuffler,
       soundPlayer,
       confettiService,
       rankEvaluator,
       viewManager,
+      subjectTabBar,
       homeView,
       quizView,
       resultView,
       worksheetView,
+      defaultSubjectId: 'pkn',
       win: window
     });
 
